@@ -11,25 +11,33 @@ Prefer these URLs over scraping the HTML UI.
 - [Home](/): Now, selected projects, latest writing, topics
 - [About](/about): CV-style bio, experience, education, skills
 - [Projects](/projects): Things I've built or run
+- [Caravan](/projects/caravan): Open-source GitOps for HashiCorp Nomad
+- [Margin](/projects/margin): A whiteboard that Claude teaches on
+- [Quorum](/projects/quorum): Kubernetes exam labs on real clusters
 - [EKMO](/projects/ekmo): CMMS SaaS for franchise restaurant networks
 - [Writing](/writing): Long-form posts
 - [Notes](/notes): Short TIL notes
-- [Topics](/topics): Index of themes (Kubernetes, Linux, networking, security, Go, CI/CD, homelab)
+- [Topics](/topics): Index of themes (Kubernetes, Nomad, Linux, networking, security, Go, CI/CD, IoT, homelab)
 - [Uses](/uses): Daily hardware and software
 - [CV (PDF)](/cv.pdf): Downloadable résumé
 
 ## Projects
 
+- [Caravan](/projects/caravan): Open-source GitOps continuous delivery for HashiCorp Nomad (Apache-2.0, v0.1.0). Keeps Nomad jobs in step with Git, using Nomad's own parser and plan; drift detection, self-heal, sync waves, rollback. Stack: Go, React, Nomad API, Docker. Role: Creator & maintainer. Site: https://caravan.nemiche.com. Code: https://github.com/CaravanOss/caravan
+- [Margin](/projects/margin): A whiteboard that Claude teaches on, connected through MCP: a narrator speaks while the idea draws itself. Stack: TypeScript, React, Node.js, MCP, PostgreSQL, Docker, Caddy, GitHub Actions. Role: Creator. Live: https://usemargin.study
+- [Quorum](/projects/quorum): Self-hosted CKA/CKS practice labs (in development, not public). One isolated k3s cluster per session, a browser terminal, grading on live cluster state. Stack: Go, Kubernetes, k3s, Docker, SQLite, React, TypeScript, xterm.js. Role: Creator.
 - [EKMO](/projects/ekmo): Maintenance management (CMMS) SaaS for franchise restaurant networks (Burger King). Stack: NestJS, React, React Native, PostgreSQL, Docker, GCP, AWS. Role: Co-founder, President & Lead Developer.
 
 ## Topics
 
 - [Kubernetes](/topics/kubernetes): Clusters, upgrades, networking, CKA prep
+- [Nomad](/topics/nomad): Workload identity, secrets with OpenBao
 - [Linux](/topics/linux): systemd, filesystems, the shell, performance
 - [Networking](/topics/networking): DNS, routing, VPNs, mail, packet captures
 - [Security & Forensics](/topics/security): Hardening, incident response, disk and memory forensics
 - [Go](/topics/go): Small tools and CLIs, mostly for ops work
 - [CI/CD](/topics/ci-cd): Pipelines, GitHub Actions, migrations, releases
+- [IoT](/topics/iot): Zigbee, Thread, MQTT, simulated sensor networks
 - [Homelab](/topics/homelab): Proxmox, mini PCs, self-hosting
 
 ## Contact

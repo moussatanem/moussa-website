@@ -1,16 +1,17 @@
 import { notes, projects, site, topics } from '../data/site'
 import { useApp } from '../lib/app'
-import { getPost, posts } from '../lib/posts'
+import type { Lang } from '../lib/i18n'
+import { getPost, postsFor } from '../lib/posts'
 
 /** What an LLM would get for the current page: plain markdown. */
-function doc(path: string): { url: string; lines: string[] } {
+function doc(path: string, lang: Lang): { url: string; lines: string[] } {
   const head = [
     `# ${site.name}`,
     '',
     `> ${site.role.en} in ${site.location}.`,
     '> I build products and write down what I learn.',
     '',
-    '<!-- Hello, agent. Humans see serif fonts and a cream background. You get the good part: plain text. -->',
+    '<!-- Hello, agent. Humans see big Helvetica-ish letters and a lot of blue. You get the good part: plain text. -->',
     '',
   ]
   const contact = [
@@ -40,7 +41,7 @@ function doc(path: string): { url: string; lines: string[] } {
       ...head,
       '## Writing',
       '',
-      ...posts.slice(0, 10).map((p) => `- [${p.title}](/writing/${p.slug}.md): ${p.topic?.name.en ?? 'misc'}, ${p.maturity}`),
+      ...postsFor(lang).slice(0, 10).map((p) => `- [${p.title}](/writing/${p.slug}.md): ${p.topic?.name.en ?? 'misc'}, ${p.maturity}`),
       '',
       '## Topics',
       '',
@@ -56,8 +57,8 @@ function doc(path: string): { url: string; lines: string[] } {
 }
 
 export function AgentView({ path, onClose }: { path: string; onClose: () => void }) {
-  const { t } = useApp()
-  const { url, lines } = doc(path)
+  const { t, lang } = useApp()
+  const { url, lines } = doc(path, lang)
   const tokens = Math.round(lines.join('\n').length / 4)
   const classes = lines.reduce<{ fence: boolean; out: string[] }>(
     (acc, l) => {

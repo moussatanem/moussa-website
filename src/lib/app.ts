@@ -7,6 +7,7 @@ export type AppCtx = {
   lang: Lang
   t: Strings
   theme: Theme
+  setLang: (lang: Lang) => void
   toggleLang: () => void
   toggleTheme: () => void
   openSearch: () => void
@@ -17,6 +18,7 @@ export const App = createContext<AppCtx>({
   lang: 'en',
   t: T.en,
   theme: 'light',
+  setLang: () => {},
   toggleLang: () => {},
   toggleTheme: () => {},
   openSearch: () => {},

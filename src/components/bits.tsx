@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useApp } from '../lib/app'
-import { fmtDate } from '../lib/i18n'
+import { fmtDate, L } from '../lib/i18n'
 import type { Maturity, Post } from '../lib/posts'
 import { Link } from './Link'
 
@@ -20,26 +20,27 @@ export function Mat({ m }: { m: Maturity }) {
   )
 }
 
+/** Oversized page title with the intro hung on the right half of the grid. */
+export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <header className="page-head">
+      <h1>{title}</h1>
+      {children && <p>{children}</p>}
+    </header>
+  )
+}
+
 export function PostRow({ post, short, showMat }: { post: Post; short?: boolean; showMat?: boolean }) {
   const { lang } = useApp()
   return (
     <Link to={`/writing/${post.slug}`} className="row">
-      <span className={'date' + (short ? ' short' : '')}>{fmtDate(post.date, lang, { year: !short })}</span>
+      <span className="date">{fmtDate(post.date, lang, { year: !short })}</span>
       <span className="title">{post.title}</span>
-      {showMat && <Mat m={post.maturity} />}
-      {post.topic && <span className="pill">{post.topic.name[lang]}</span>}
+      <span className="row-end">
+        {post.topic && <span>{L(post.topic.name, lang)}</span>}
+        {showMat && <Mat m={post.maturity} />}
+      </span>
     </Link>
-  )
-}
-
-export function Placeholder({ label, ratio = '16/8', caption }: { label: string; ratio?: string; caption?: ReactNode }) {
-  return (
-    <figure style={{ margin: '28px 0' }}>
-      <div className="placeholder" style={{ aspectRatio: ratio }}>
-        <span>{label}</span>
-      </div>
-      {caption && <figcaption style={{ fontSize: 14, color: 'var(--muted)', marginTop: 10, textAlign: 'center' }}>{caption}</figcaption>}
-    </figure>
   )
 }
 

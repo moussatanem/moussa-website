@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { findTopic, notes, projects, topics } from '../data/site'
 import { useApp } from '../lib/app'
 import { L } from '../lib/i18n'
-import { posts } from '../lib/posts'
+import { postsFor } from '../lib/posts'
 import { navigate } from '../router'
 
 type Item = { kind: string; title: string; meta: string; s?: string; to: string }
@@ -14,7 +14,7 @@ export function Search({ onClose }: { onClose: () => void }) {
 
   const index = useMemo<Item[]>(
     () => [
-      ...posts.map((p) => ({ kind: 'Post', title: p.title, meta: p.topic ? L(p.topic.name, lang) : '', s: p.description + ' ' + p.tags.join(' ') + ' ' + p.body, to: `/writing/${p.slug}` })),
+      ...postsFor(lang).map((p) => ({ kind: 'Post', title: p.title, meta: p.topic ? L(p.topic.name, lang) : '', s: p.description + ' ' + p.tags.join(' ') + ' ' + p.body, to: `/writing/${p.slug}` })),
       ...notes.map((n) => {
         const tp = findTopic(n.topic)
         return { kind: 'Note', title: n.title, meta: tp ? L(tp.name, lang) : '', s: n.cmd, to: `/notes?topic=${n.topic}` }
@@ -39,11 +39,12 @@ export function Search({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="search-scrim" onClick={onClose}>
-      <div className="search-box" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t.search}>
+      <div className="search-box" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t.search}>
         <div className="search-input">
           <input
             autoFocus
             value={q}
+            aria-label={t.search}
             placeholder={t.searchPlaceholder}
             onChange={(e) => {
               setQ(e.target.value)

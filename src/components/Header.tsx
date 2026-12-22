@@ -23,7 +23,7 @@ export function Header({ path, brand }: { path: string; brand: string }) {
   const close = () => setMenu(false)
 
   const themeBtn = (
-    <button type="button" className="theme-btn" onClick={toggleTheme} aria-label="Toggle dark mode">
+    <button type="button" className="theme-btn" onClick={toggleTheme} aria-label={t.toggleTheme}>
       <span className="theme-dot" />
     </button>
   )
@@ -37,7 +37,7 @@ export function Header({ path, brand }: { path: string; brand: string }) {
         <div className="desktop-only">
           <nav className="nav">
             {NAV.map(([k, to]) => (
-              <Link key={k} to={to} className={active === k ? 'active' : ''}>
+              <Link key={k} to={to} className={active === k ? 'active' : ''} aria-current={active === k ? 'page' : undefined}>
                 {t.nav[k]}
               </Link>
             ))}
@@ -60,8 +60,8 @@ export function Header({ path, brand }: { path: string; brand: string }) {
         </div>
         <div className="mobile-only">
           <div className="mobile-tools">
-            <button type="button" className="text-btn" onClick={openSearch}>
-              {t.search}
+            <button type="button" className="icon-btn" onClick={openSearch} aria-label={t.search}>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5" /><path d="M11.5 11.5 17 17" /></svg>
             </button>
             {themeBtn}
             <button type="button" className="menu-btn" onClick={() => setMenu((m) => !m)} aria-expanded={menu}>
@@ -81,9 +81,9 @@ export function Header({ path, brand }: { path: string; brand: string }) {
             {t.viewAsAgent}
           </button>
           <button type="button" className="mono-link" onClick={toggleLang}>
-            <span style={{ color: lang === 'en' ? 'var(--ink)' : 'var(--muted)' }}>English</span>
+            <span className={lang === 'en' ? 'on' : ''}>English</span>
             <span>/</span>
-            <span style={{ color: lang === 'fr' ? 'var(--ink)' : 'var(--muted)' }}>Français</span>
+            <span className={lang === 'fr' ? 'on' : ''}>Français</span>
           </button>
         </div>
       )}

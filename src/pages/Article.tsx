@@ -4,7 +4,7 @@ import { site, topics } from '../data/site'
 import { useApp } from '../lib/app'
 import { hubGroups, useTitle } from '../lib/hub'
 import { fmtDate, L, T, type Lang } from '../lib/i18n'
-import { getPost, posts, render, type Post } from '../lib/posts'
+import { getPost, getTranslation, postsFor, render, type Post } from '../lib/posts'
 import { Link } from '../components/Link'
 
 function scrollToId(id: string) {
@@ -13,19 +13,21 @@ function scrollToId(id: string) {
 }
 
 function neighbours(post: Post) {
-  const pool = (post.topic ? posts.filter((p) => p.topic?.slug === post.topic?.slug) : posts).filter((p) => p.lang === post.lang)
+  const posts = postsFor(post.lang)
+  const pool = post.topic ? posts.filter((p) => p.topic?.slug === post.topic?.slug) : posts
   const i = pool.findIndex((p) => p.slug === post.slug)
   // posts are newest first: "previous" is older, "next" is newer
   const prev = pool[i + 1]
   const next = i > 0 ? pool[i - 1] : undefined
-  const skip = new Set([post.slug, prev?.slug, next?.slug, post.translation])
+  const skip = new Set([post.slug, prev?.slug, next?.slug])
   const related = [...pool, ...posts].filter((p, j, a) => !skip.has(p.slug) && a.indexOf(p) === j).slice(0, 3)
   return { prev, next, related }
 }
 
 function Tree({ post }: { post: Post }) {
   const { t, lang } = useApp()
-  const groups = post.topic ? hubGroups(post.topic, t.other, lang) : []
+  // Follow the article's own language, so the open article is always in the tree.
+  const groups = post.topic ? hubGroups(post.topic, t.other, post.lang === 'fr' ? 'fr' : 'en') : []
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(groups.map((g) => [g.id, g.items.some((i) => i.to === `/writing/${post.slug}`)])),
   )
@@ -34,7 +36,7 @@ function Tree({ post }: { post: Post }) {
       <div className="label">{t.topics}</div>
       {post.topic && (
         <>
-          <Link to={`/topics/${post.topic.slug}`} className="current" style={{ display: 'block', textDecoration: 'none' }}>
+          <Link to={`/topics/${post.topic.slug}`} className="current">
             {L(post.topic.name, lang)}
           </Link>
           <div className="branch">
@@ -73,7 +75,7 @@ function Tree({ post }: { post: Post }) {
 }
 
 export function Article({ slug }: { slug: string }) {
-  const { t, lang } = useApp()
+  const { t, lang, setLang } = useApp()
   const post = getPost(slug)
   useTitle(post?.title)
   const r = useMemo(() => (post ? render(post) : null), [post])
@@ -94,6 +96,36 @@ export function Article({ slug }: { slug: string }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [r])
 
+  // Draw ```mermaid blocks. Colors come from CSS variables, so a theme switch needs no re-render.
+  useEffect(() => {
+    const els = body.current?.querySelectorAll<HTMLElement>('[data-mermaid]')
+    if (!els?.length) return
+    let cancelled = false
+    const draw = async () => {
+      const { default: mermaid } = await import('mermaid')
+      const config = { theme: 'base' as const, themeVariables: { fontSize: '13px', fontFamily: "'Office Code Pro', monospace" } }
+      for (const [i, el] of [...els].entries()) {
+        if (cancelled) return
+        if (el.querySelector('svg')) continue
+        try {
+          const { svg } = await mermaid.render(`mmd-${i}`, el.textContent ?? '', { config })
+          if (cancelled) return
+          el.innerHTML = svg
+          // Keep the natural size so text stays readable; wide diagrams scroll sideways.
+          const node = el.querySelector('svg')
+          if (node) node.style.width = `${node.viewBox.baseVal.width}px`
+          if (el.scrollWidth > el.clientWidth) el.tabIndex = 0
+        } catch (e) {
+          console.error('Mermaid diagram failed, showing its source', e)
+        }
+      }
+    }
+    draw().catch((e) => console.error('Could not load mermaid', e))
+    return () => {
+      cancelled = true
+    }
+  }, [r, slug])
+
   if (!post || !r) return null
 
   const onBodyClick = (e: MouseEvent) => {
@@ -111,12 +143,14 @@ export function Article({ slug }: { slug: string }) {
   if (r.codeBlocks) facts.push(`${r.codeBlocks} ${t.codeBlocks}`)
   if (r.incidents) facts.push(`${r.incidents} ${r.incidents > 1 ? t.incidents : t.incident}`)
   const { prev, next, related } = neighbours(post)
+  const otherLang: Lang = pl === 'fr' ? 'en' : 'fr'
+  const translation = getTranslation(post, otherLang)
   const file = `${site.postsDir}/${post.slug}.md`
   const c = post.commit
   const toc = r.toc.filter((h) => h.depth === 2 || r.toc.length < 12)
 
   return (
-    <div className="wrap-sm w-1280 article-grid">
+    <main className="wrap-sm article-grid">
       <Tree post={post} key={post.slug} />
 
       <article className="article" lang={post.lang}>
@@ -136,9 +170,9 @@ export function Article({ slug }: { slug: string }) {
           <span>{t.published} {fmtDate(post.date, lang)}</span>
           {post.updated && post.updated !== post.date && <span>{t.updated} {fmtDate(post.updated, lang)}</span>}
           <span>{facts.join(' · ')}</span>
-          {post.topic && <Link to={`/topics/${post.topic.slug}`} className="pill">{L(post.topic.name, lang)}</Link>}
-          {post.translation && getPost(post.translation) && (
-            <Link to={`/writing/${post.translation}`} className="alt-lang">{T[pl].otherLang}</Link>
+          {post.topic && <Link to={`/topics/${post.topic.slug}`} className="topic">{L(post.topic.name, lang)}</Link>}
+          {translation && (
+            <Link to={`/writing/${translation.slug}`} className="alt-lang" onClick={() => setLang(otherLang)}>{T[pl].otherLang}</Link>
           )}
         </div>
 
@@ -165,7 +199,6 @@ export function Article({ slug }: { slug: string }) {
             </div>
           )}
           <div className="foot-links">
-            <a href={`${site.repo}/edit/${site.branch}/${file}`}>{t.editOnGithub}</a>
             <a href={`${site.repo}/issues/new?title=${encodeURIComponent('Mistake in: ' + post.title)}&body=${encodeURIComponent(file)}`}>{t.reportMistake}</a>
           </div>
           {(prev || next) && (
@@ -215,6 +248,6 @@ export function Article({ slug }: { slug: string }) {
           </>
         )}
       </aside>
-    </div>
+    </main>
   )
 }

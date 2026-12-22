@@ -11,7 +11,7 @@ export function Footer() {
       <div className="inner">
         <div className="left">
           <span>
-            © {new Date().getFullYear()} {site.name} · {t.footer}
+            © {new Date().getFullYear()} {site.name}
           </span>
           <span className="status">
             <i />

@@ -9,7 +9,7 @@ export function useTitle(title?: string) {
   }, [title])
 }
 
-export const topicCount = (slug: string) => postsInTopic(slug).length + notes.filter((n) => n.topic === slug).length
+export const topicCount = (slug: string, lang: Lang) => postsInTopic(slug, lang).length + notes.filter((n) => n.topic === slug).length
 
 export type HubItem = { key: string; title: string; type: 'Post' | 'Note'; date: string; to: string; maturity: 'solid' | 'in-progress' | 'draft' }
 export type HubGroup = { id: string; name: string; desc: string; items: HubItem[] }
@@ -17,7 +17,7 @@ export type HubGroup = { id: string; name: string; desc: string; items: HubItem[
 /** Groups a topic's posts and notes by subtopic, in the order the topic defines. */
 export function hubGroups(topic: Topic, otherLabel: string, lang: Lang): HubGroup[] {
   const items: (HubItem & { sub?: string })[] = [
-    ...postsInTopic(topic.slug).map((p) => ({ key: 'p' + p.slug, title: p.title, type: 'Post' as const, date: p.date, to: `/writing/${p.slug}`, maturity: p.maturity, sub: p.subtopic })),
+    ...postsInTopic(topic.slug, lang).map((p) => ({ key: 'p' + p.slug, title: p.title, type: 'Post' as const, date: p.date, to: `/writing/${p.slug}`, maturity: p.maturity, sub: p.subtopic })),
     ...notes.filter((n) => n.topic === topic.slug).map((n) => ({ key: 'n' + n.date + n.title, title: n.title, type: 'Note' as const, date: n.date, to: `/notes?topic=${topic.slug}`, maturity: 'solid' as const, sub: n.subtopic })),
   ].sort((a, b) => b.date.localeCompare(a.date))
   // Match posts/notes against the English subtopic name (frontmatter stays EN).

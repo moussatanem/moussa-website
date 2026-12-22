@@ -61,6 +61,14 @@ export const posts: Post[] = Object.entries(files)
 
 export const getPost = (slug: string) => posts.find((p) => p.slug === slug)
 
+/** The same post in `lang`, if a translation exists (linked from either side). */
+export function getTranslation(post: Post, lang: string): Post | undefined {
+  return posts.find((p) => p.lang === lang && p.slug !== post.slug && (p.slug === post.translation || p.translation === post.slug))
+}
+
+/** Posts to list for a reader of `lang`: each post once, in that language, or in its own when untranslated. */
+export const postsFor = (lang: string) => posts.filter((p) => p.lang === lang || !getTranslation(p, lang))
+
 const cache = new Map<string, Rendered>()
 export function render(post: Post): Rendered {
   let r = cache.get(post.slug)
@@ -78,4 +86,4 @@ export function render(post: Post): Rendered {
   return r
 }
 
-export const postsInTopic = (slug: string) => posts.filter((p) => p.topic?.slug === slug)
+export const postsInTopic = (slug: string, lang: string) => postsFor(lang).filter((p) => p.topic?.slug === slug)

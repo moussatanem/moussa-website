@@ -40,6 +40,9 @@ export type Rendered = { html: string; toc: TocEntry[]; codeBlocks: number; inci
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+const unesc = (s: string) =>
+  s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
 export const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -74,6 +77,7 @@ const LABELS: Record<string, Record<string, string>> = {
  *  - ```lang title="file.sh"   code block with a header and copy button
  *  - ```cmd                    one-line shell command with a `$` and copy button
  *  - ```terminal title="host"  dark terminal output, lines starting with `$` are prompts
+ *  - ```mermaid               diagram, drawn client-side in the site's theme colors
  *  - > [!NOTE] / [!TIP] / [!WARNING] / [!CAUTION] Custom title
  *  - ![alt](image.png "caption")  rendered as a figure; src `placeholder` draws a hatched box
  */
@@ -93,7 +97,7 @@ export function renderMarkdown(src: string, opts: { lang: string; resolveAsset: 
         const n = seen.get(id) ?? 0
         seen.set(id, n + 1)
         if (n) id += '-' + n
-        if (depth === 2 || depth === 3) toc.push({ id, label: inner.replace(/<[^>]+>/g, ''), depth })
+        if (depth === 2 || depth === 3) toc.push({ id, label: unesc(inner.replace(/<[^>]+>/g, '')), depth })
         return `<h${depth} id="${id}" data-toc>${inner}</h${depth}>\n`
       },
       code({ text, lang: info }: Tokens.Code) {
@@ -101,6 +105,10 @@ export function renderMarkdown(src: string, opts: { lang: string; resolveAsset: 
         if (lang === 'cmd') {
           codeBlocks++
           return `<div class="cmd"><span class="ps">$</span><code>${esc(text.replace(/^\$\s*/, ''))}</code>${COPY}</div>`
+        }
+        if (lang === 'mermaid') {
+          // Drawn in the browser by the article page; the source shows until then (and if it fails).
+          return `<div class="mermaid-block" data-mermaid><pre class="mermaid-src">${esc(text)}</pre></div>`
         }
         if (lang === 'terminal') {
           const lines = text

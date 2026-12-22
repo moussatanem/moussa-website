@@ -19,7 +19,7 @@ export const site = {
   cv: '/cv.pdf',
   photo: '/images/image.png',
   // Used for "Edit on GitHub" links under each article.
-  repo: 'https://github.com/moussatanem/blog',
+  repo: 'https://github.com/moussatanem/moussa-website',
   branch: 'main',
   postsDir: 'content/posts',
   upSince: '2026-11-05',
@@ -54,6 +54,21 @@ export const topics: Topic[] = [
       { name: { en: 'Security', fr: 'Sécurité' }, desc: { en: 'RBAC, Pod Security Admission, secrets.', fr: 'RBAC, Pod Security Admission, secrets.' } },
       { name: { en: 'Troubleshooting', fr: 'Dépannage' }, desc: { en: 'Checklists for when pods, nodes or DNS misbehave.', fr: 'Checklists quand les pods, nœuds ou le DNS déraillent.' } },
       { name: { en: 'CKA prep', fr: 'Préparation CKA' }, desc: { en: 'Study plan and the commands worth having in muscle memory.', fr: 'Plan de révision et commandes à avoir en mémoire musculaire.' } },
+    ],
+  },
+  {
+    slug: 'nomad',
+    name: { en: 'Nomad', fr: 'Nomad' },
+    blurb: {
+      en: 'Workload identity, secrets with OpenBao.',
+      fr: 'Identité de workload, secrets avec OpenBao.',
+    },
+    intro: {
+      en: 'Running workloads on HashiCorp Nomad, and getting secrets to them without long-lived tokens.',
+      fr: 'Faire tourner des workloads sur HashiCorp Nomad, et leur donner leurs secrets sans token longue durée.',
+    },
+    subtopics: [
+      { name: { en: 'Secrets', fr: 'Secrets' }, desc: { en: 'Workload identity, OpenBao and Vault.', fr: 'Identité de workload, OpenBao et Vault.' } },
     ],
   },
   {
@@ -147,6 +162,24 @@ export const topics: Topic[] = [
     ],
   },
   {
+    slug: 'iot',
+    name: { en: 'IoT', fr: 'IoT' },
+    blurb: {
+      en: 'Zigbee, Thread, MQTT, simulated sensor networks.',
+      fr: 'Zigbee, Thread, MQTT, réseaux de capteurs simulés.',
+    },
+    intro: {
+      en: 'Sensor networks and the protocols underneath, mostly built and simulated without hardware.',
+      fr: 'Réseaux de capteurs et les protocoles en dessous, surtout construits et simulés sans matériel.',
+    },
+    subtopics: [
+      { name: { en: 'Zigbee', fr: 'Zigbee' }, desc: { en: 'ZCL, coordinators and end devices.', fr: 'ZCL, coordinateurs et end devices.' } },
+      { name: { en: 'Thread', fr: 'Thread' }, desc: { en: 'OpenThread and IPv6 meshes.', fr: 'OpenThread et maillages IPv6.' } },
+      { name: { en: 'MQTT', fr: 'MQTT' }, desc: { en: 'Brokers, topics and payload contracts.', fr: 'Brokers, topics et contrats de payload.' } },
+      { name: { en: 'Simulation', fr: 'Simulation' }, desc: { en: 'Running IoT networks in Docker, no hardware.', fr: 'Faire tourner des réseaux IoT dans Docker, sans matériel.' } },
+    ],
+  },
+  {
     slug: 'homelab',
     name: { en: 'Homelab', fr: 'Homelab' },
     blurb: {
@@ -195,8 +228,8 @@ export const now: { k: Localized; v: Localized }[] = [
   {
     k: { en: 'Building', fr: 'En cours' },
     v: {
-      en: 'Camanalytics — DevOps and some embedded work on a delivery-fraud detection platform: architecture, deploys and field-to-cloud reliability.',
-      fr: 'Camanalytics — DevOps et un peu d\'embarqué sur une plateforme de détection de fraude à la livraison : architecture, déploiements et fiabilité terrain / cloud.',
+      en: 'DevOps and some embedded work at Camanalytics, on a delivery-fraud detection platform: architecture, deploys and field-to-cloud reliability.',
+      fr: 'DevOps et un peu d\'embarqué chez Camanalytics, sur une plateforme de détection de fraude à la livraison : architecture, déploiements et fiabilité terrain / cloud.',
     },
   },
 ]
@@ -209,6 +242,10 @@ export type Project = {
   status: Localized
   repo: Localized
   repoUrl?: string
+  /** Public site, when there is one. */
+  url?: string
+  /** Screenshot under /public. Projects drawn in components/figures.tsx don't need one. */
+  image?: { src: string; small: string; width: number; height: number; alt: Localized }
   one: Localized
   problem: Localized
   builtShort: Localized
@@ -219,12 +256,154 @@ export type Project = {
   posts: string[]
 }
 
+/** Shown in this order everywhere. */
 export const projects: Project[] = [
+  {
+    id: 'caravan',
+    name: 'Caravan',
+    kind: { en: 'Open source', fr: 'Open source' },
+    period: { en: '2026 – now', fr: '2026 – présent' },
+    status: { en: 'v0.1.0 · early development', fr: 'v0.1.0 · en développement' },
+    repo: { en: 'Open source (Apache-2.0)', fr: 'Open source (Apache-2.0)' },
+    repoUrl: 'https://github.com/CaravanOss/caravan',
+    url: 'https://caravan.nemiche.com',
+    one: {
+      en: 'GitOps continuous delivery for HashiCorp Nomad: keeps Nomad jobs in step with Git.',
+      fr: 'Déploiement continu GitOps pour HashiCorp Nomad\u00a0: garde les jobs Nomad alignés sur Git.',
+    },
+    problem: {
+      en: 'Nomad deploys usually mean nomad job run from a CI pipeline. Nobody notices when a job is changed by hand, there is no single place to see what is deployed, and the pipeline needs a privileged Nomad token. Kubernetes has Argo CD for this; Nomad had nothing equivalent.',
+      fr: 'Sur Nomad, déployer veut souvent dire nomad job run depuis un pipeline de CI. Personne ne voit quand un job est modifié à la main, il n\'y a aucun endroit pour voir ce qui est déployé, et le pipeline a besoin d\'un token Nomad privilégié. Kubernetes a Argo CD pour ça\u00a0; Nomad n\'avait rien d\'équivalent.',
+    },
+    builtShort: {
+      en: 'An agent that renders and diffs jobs with Nomad\'s own parser and planner, syncs them safely and reverts drift, with a web UI, a CLI and an API.',
+      fr: 'Un agent qui fait le rendu et le diff des jobs avec le parseur et le planificateur de Nomad, les synchronise sans risque et annule la dérive, avec une interface web, une CLI et une API.',
+    },
+    built: {
+      en: [
+        'Renders jobs with the cluster\'s own parser and shows Nomad\'s plan as the diff, including what happens to allocations.',
+        'Check-and-set writes, sync waves and PreSync / PostSync / SyncFail hooks, prune with safety limits.',
+        'Drift detection every 10 seconds with opt-in self-heal; rollback to any earlier commit.',
+        'Slack, Discord and signed webhook notifications, commit statuses on GitHub, GitLab, Gitea and Forgejo, Prometheus metrics.',
+        'Web UI with a page per job (allocations, live logs, console), a CLI and an HTTP API; one container, no database.',
+        'CI with end-to-end tests against Nomad 1.9 and 2.1, multi-arch images and binaries released with GoReleaser.',
+      ],
+      fr: [
+        'Rendu des jobs avec le parseur du cluster, et le plan de Nomad comme diff, y compris l\'effet sur les allocations.',
+        'Écritures en check-and-set, vagues de sync et hooks PreSync / PostSync / SyncFail, suppression avec limites de sécurité.',
+        'Détection de la dérive toutes les 10 secondes avec self-heal optionnel\u00a0; retour à n\'importe quel commit précédent.',
+        'Notifications Slack, Discord et webhooks signés, statuts de commit sur GitHub, GitLab, Gitea et Forgejo, métriques Prometheus.',
+        'Interface web avec une page par job (allocations, logs en direct, console), une CLI et une API HTTP\u00a0; un conteneur, sans base de données.',
+        'CI avec tests de bout en bout contre Nomad 1.9 et 2.1, images multi-architectures et binaires publiés avec GoReleaser.',
+      ],
+    },
+    stack: ['Go', 'Nomad API', 'HCL', 'React', 'TypeScript', 'Docker', 'GitHub Actions', 'Prometheus'],
+    role: {
+      en: 'Creator & maintainer',
+      fr: 'Créateur & mainteneur',
+    },
+    posts: ['caravan-gitops-for-nomad', 'caravan-gitops-pour-nomad'],
+  },
+  {
+    id: 'margin',
+    name: 'Margin',
+    kind: { en: 'Web app', fr: 'Application web' },
+    period: { en: '2026 – now', fr: '2026 – présent' },
+    status: { en: 'Live', fr: 'En ligne' },
+    repo: { en: 'Private repository', fr: 'Dépôt privé' },
+    url: 'https://usemargin.study',
+    image: {
+      src: '/images/projects/margin.webp',
+      small: '/images/projects/margin-960.webp',
+      width: 2400,
+      height: 1290,
+      alt: { en: 'Margin home page: “Learn by watching it happen”, over a painted mountain landscape.', fr: 'Page d\'accueil de Margin : «\u00a0Learn by watching it happen », sur un paysage de montagne peint.' },
+    },
+    one: {
+      en: 'A whiteboard that Claude teaches on: a narrator speaks while the idea draws itself.',
+      fr: 'Un tableau blanc sur lequel Claude enseigne\u00a0: un narrateur parle pendant que l\'idée se dessine.',
+    },
+    problem: {
+      en: 'Explanations from an AI usually arrive as a wall of text. Some things only make sense when you see them happen: an orbit, a proof, a sorting algorithm.',
+      fr: 'Les explications d\'une IA arrivent souvent sous la forme d\'un mur de texte. Certaines choses ne se comprennent qu\'en les voyant se produire\u00a0: une orbite, une démonstration, un algorithme de tri.',
+    },
+    builtShort: {
+      en: 'The app, its MCP connector for Claude, the narrator\'s voice and the servers it runs on.',
+      fr: 'L\'application, son connecteur MCP pour Claude, la voix du narrateur et les serveurs qui la font tourner.',
+    },
+    built: {
+      en: [
+        'An MCP connector: Claude writes the lesson one step at a time, and Margin checks each step before drawing it. Anything it can\'t draw goes back to Claude with the reason.',
+        'A board that animates diagrams, charts, formulas and code in time with the narration.',
+        'Questions along the way, and a fresh board when you interrupt to ask your own.',
+        'Narration and speech recognition with open models on Margin\'s own server, not a third-party speech service.',
+        'Lessons you keep are plain Markdown notes, and can be exported as videos.',
+        'Staging on every push, production on a tag, and an automatic return to the previous version when a deploy isn\'t healthy.',
+      ],
+      fr: [
+        'Un connecteur MCP\u00a0: Claude écrit la leçon étape par étape, et Margin vérifie chaque étape avant de la dessiner. Ce qu\'il ne peut pas dessiner repart vers Claude avec la raison.',
+        'Un tableau qui anime schémas, graphiques, formules et code au rythme de la narration.',
+        'Des questions en cours de route, et un tableau vierge quand on interrompt pour poser la sienne.',
+        'Narration et reconnaissance vocale avec des modèles ouverts sur le serveur de Margin, sans service vocal tiers.',
+        'Les leçons gardées sont de simples notes Markdown, exportables en vidéo.',
+        'Staging à chaque push, production sur un tag, et retour automatique à la version précédente quand un déploiement n\'est pas sain.',
+      ],
+    },
+    stack: ['TypeScript', 'React', 'Node.js', 'MCP', 'PostgreSQL', 'Docker', 'Caddy', 'GitHub Actions'],
+    role: { en: 'Creator', fr: 'Créateur' },
+    posts: [],
+  },
+  {
+    id: 'quorum',
+    name: 'Quorum',
+    kind: { en: 'Self-hosted platform', fr: 'Plateforme auto-hébergée' },
+    period: { en: '2026 – now', fr: '2026 – présent' },
+    status: { en: 'In development', fr: 'En développement' },
+    repo: { en: 'Not public', fr: 'Non public' },
+    image: {
+      src: '/images/projects/quorum.webp',
+      small: '/images/projects/quorum-960.webp',
+      width: 2156,
+      height: 1048,
+      alt: { en: 'Quorum lab workspace: a troubleshooting question on the left, a cluster terminal on the right.', fr: 'Espace de travail de Quorum : une question de dépannage à gauche, un terminal sur le cluster à droite.' },
+    },
+    one: {
+      en: 'A Kubernetes exam lab: real clusters to break and fix, for the CKA and CKS.',
+      fr: 'Un labo d\'examen Kubernetes\u00a0: de vrais clusters à casser et réparer, pour la CKA et la CKS.',
+    },
+    problem: {
+      en: 'The CKA and CKS are taken at a command line, on live clusters. Reading about Kubernetes doesn\'t prepare you for a Pod that won\'t schedule while a clock is running.',
+      fr: 'La CKA et la CKS se passent en ligne de commande, sur de vrais clusters. Lire sur Kubernetes ne prépare pas à un Pod qui refuse de se planifier pendant que le chrono tourne.',
+    },
+    builtShort: {
+      en: 'A Go server that gives each session its own cluster, a terminal in the browser, and grading that looks at the state of the cluster, not the commands typed.',
+      fr: 'Un serveur Go qui donne à chaque session son propre cluster, un terminal dans le navigateur, et une correction qui regarde l\'état du cluster, pas les commandes tapées.',
+    },
+    built: {
+      en: [
+        'Each attempt gets its own isolated network and a multi-node k3s cluster in Docker, created from scratch and destroyed afterwards.',
+        'A browser terminal over WebSocket and SSH, kept in tmux so a page refresh loses nothing.',
+        'Grading runs checks against the live final state, and a check that can\'t run never counts as passed.',
+        'Practice mode with hints, solutions and instant checks; exam mode with a timer and none of them.',
+        'Labs are YAML and Markdown files, validated against a JSON Schema.',
+      ],
+      fr: [
+        'Chaque tentative reçoit son réseau isolé et un cluster k3s multi-nœuds dans Docker, créé de zéro puis détruit.',
+        'Un terminal dans le navigateur via WebSocket et SSH, gardé dans tmux pour ne rien perdre au rafraîchissement.',
+        'La correction vérifie l\'état final réel du cluster, et une vérification impossible à lancer ne compte jamais comme réussie.',
+        'Un mode entraînement avec indices, solutions et vérifications immédiates\u00a0; un mode examen avec un chrono et rien de tout ça.',
+        'Les labs sont des fichiers YAML et Markdown, validés par un JSON Schema.',
+      ],
+    },
+    stack: ['Go', 'Kubernetes', 'k3s', 'Docker', 'SQLite', 'React', 'TypeScript', 'xterm.js'],
+    role: { en: 'Creator', fr: 'Créateur' },
+    posts: [],
+  },
   {
     id: 'ekmo',
     name: 'EKMO',
     kind: { en: 'SaaS', fr: 'SaaS' },
-    period: { en: '2025 — now', fr: '2025 — présent' },
+    period: { en: '2025 – now', fr: '2025 – présent' },
     status: { en: 'In production', fr: 'En production' },
     repo: { en: 'Private repository', fr: 'Dépôt privé' },
     one: {
@@ -237,26 +416,26 @@ export const projects: Project[] = [
     },
     builtShort: {
       en: 'The full product end to end: web app, mobile apps, secure hosting, and invoice-reading AI.',
-      fr: 'Le produit de A à Z : appli web, applis mobiles, hébergement sécurisé et IA de lecture de factures.',
+      fr: 'Le produit de A à Z\u00a0: appli web, applis mobiles, hébergement sécurisé et IA de lecture de factures.',
     },
     built: {
       en: [
         'Built the product from scratch: web application and mobile apps on the App Store and Google Play.',
         'Secure hosting with automated updates and backups.',
         'AI that reads invoices and extracts the useful information automatically.',
-        'Onboarded the first customer, a 10-restaurant network, from setup to daily use.',
+        'Onboarded the first customer, from setup to daily use.',
       ],
       fr: [
-        'Création du produit de A à Z : application web et appli mobile sur l\'App Store et Google Play.',
+        'Création du produit de A à Z\u00a0: application web et appli mobile sur l\'App Store et Google Play.',
         'Mise en ligne et hébergement sécurisé, avec mises à jour automatisées et sauvegardes.',
         'Intégration d\'une IA qui lit les factures et en extrait automatiquement les informations utiles.',
-        'Accompagnement du premier client, un réseau de 10 restaurants, de la mise en place à l\'usage quotidien.',
+        'Accompagnement du premier client, de la mise en place à l\'usage quotidien.',
       ],
     },
     stack: ['NestJS', 'React', 'React Native', 'PostgreSQL', 'Docker', 'GCP', 'AWS'],
     role: {
-      en: 'Co-founder, President & Lead Developer.',
-      fr: 'Co-fondateur, Président & Lead Developer.',
+      en: 'Co-founder, President & Lead Developer',
+      fr: 'Co-fondateur, Président & Lead Developer',
     },
     posts: [],
   },
@@ -267,14 +446,19 @@ export type Note = { date: string; title: string; cmd: string; topic: string; su
 /** Short TIL notes. `topic` is a topic slug. */
 export const notes: Note[] = []
 
+/** Years covered, for the timeline on the home page. No end means ongoing. */
+export type Span = { from: number; to?: number }
+
 export const experience: {
   when: Localized
+  span: Span
   role: Localized
   org: string
   desc: Localized
 }[] = [
   {
-    when: { en: '2025 — now', fr: '2025 — présent' },
+    when: { en: '2025 – now', fr: '2025 – présent' },
+    span: { from: 2025 },
     role: { en: 'DevOps', fr: 'DevOps' },
     org: 'Camanalytics',
     desc: {
@@ -283,7 +467,8 @@ export const experience: {
     },
   },
   {
-    when: { en: 'Apr — Jun 2025', fr: 'Avr. — Juin 2025' },
+    when: { en: 'Apr – Jun 2025', fr: 'Avr. – Juin 2025' },
+    span: { from: 2025, to: 2025 },
     role: { en: 'Python Developer Intern', fr: 'Stage Développeur Python' },
     org: 'Laboratoire MATIM · Reims',
     desc: {
@@ -292,7 +477,8 @@ export const experience: {
     },
   },
   {
-    when: { en: 'Apr — Jul 2024', fr: 'Avr. — Juil. 2024' },
+    when: { en: 'Apr – Jul 2024', fr: 'Avr. – Juil. 2024' },
+    span: { from: 2024, to: 2024 },
     role: { en: 'Developer Intern', fr: 'Stage Développeur' },
     org: 'Université de Reims Champagne-Ardenne · InDiD (Infrastructure Digitale de Demain)',
     desc: {
@@ -301,7 +487,8 @@ export const experience: {
     },
   },
   {
-    when: { en: '2024 — 2025', fr: '2024 — 2025' },
+    when: { en: '2024 – 2025', fr: '2024 – 2025' },
+    span: { from: 2024, to: 2025 },
     role: { en: 'Teaching Assistant', fr: 'Enseignant vacataire' },
     org: 'Université de Reims Champagne-Ardenne · Licence Informatique',
     desc: {
@@ -310,22 +497,24 @@ export const experience: {
     },
   },
   {
-    when: { en: '2025 — now', fr: '2025 — présent' },
+    when: { en: '2025 – now', fr: '2025 – présent' },
+    span: { from: 2025 },
     role: {
       en: 'Co-founder, President & Lead Developer',
       fr: 'Co-fondateur, Président & Lead Developer',
     },
     org: 'EKMO SAS · Reims',
     desc: {
-      en: 'CMMS for franchise restaurant networks (Burger King). Built the product end to end — web and mobile apps, secure hosting, invoice-reading AI — and onboarded the first 10-restaurant network.',
-      fr: 'Logiciel de suivi de la maintenance pour réseaux de restaurants franchisés (Burger King). Produit créé de A à Z — web, mobile, hébergement sécurisé, IA de lecture de factures — et premier client accompagné (10 restaurants).',
+      en: 'CMMS for franchise restaurant networks (Burger King). Built the product end to end (web and mobile apps, secure hosting, invoice-reading AI) and onboarded the first customer.',
+      fr: 'Logiciel de suivi de la maintenance pour réseaux de restaurants franchisés (Burger King). Produit créé de A à Z (web, mobile, hébergement sécurisé, IA de lecture de factures) et premier client accompagné.',
     },
   },
 ]
 
-export const education: { when: Localized; name: Localized; org: Localized }[] = [
+export const education: { when: Localized; span: Span; name: Localized; org: Localized }[] = [
   {
-    when: { en: '2025 — 2027', fr: '2025 — 2027' },
+    when: { en: '2025 – 2027', fr: '2025 – 2027' },
+    span: { from: 2025, to: 2027 },
     name: {
       en: 'Master Networks & Telecommunications',
       fr: 'Master Réseaux & Télécommunications',
@@ -336,7 +525,8 @@ export const education: { when: Localized; name: Localized; org: Localized }[] =
     },
   },
   {
-    when: { en: '2023 — 2025', fr: '2023 — 2025' },
+    when: { en: '2023 – 2025', fr: '2023 – 2025' },
+    span: { from: 2023, to: 2025 },
     name: {
       en: 'Bachelor of Computer Science',
       fr: 'Licence Informatique',
@@ -347,7 +537,8 @@ export const education: { when: Localized; name: Localized; org: Localized }[] =
     },
   },
   {
-    when: { en: '2021 — 2023', fr: '2021 — 2023' },
+    when: { en: '2021 – 2023', fr: '2021 – 2023' },
+    span: { from: 2021, to: 2023 },
     name: {
       en: 'Classe préparatoire MPI',
       fr: 'Classes préparatoires MPI',
@@ -389,7 +580,7 @@ export const skills: { area: Localized; items: string }[] = [
   },
   {
     area: { en: 'Observability', fr: 'Observabilité' },
-    items: 'nginx, , Prometheus, Grafana, Elasticsearch, LangFuse',
+    items: 'nginx, Prometheus, Grafana, Elasticsearch, LangFuse',
   },
 ]
 
@@ -438,7 +629,7 @@ export const uses: { name: Localized; items: { k: Localized; v: Localized }[] }[
       },
       {
         k: { en: 'IDE', fr: 'IDE' },
-        v: { en: 'VS Code — TypeScript / EKMO', fr: 'VS Code — TypeScript / EKMO' },
+        v: { en: 'VS Code (TypeScript / EKMO)', fr: 'VS Code (TypeScript / EKMO)' },
       },
     ],
   },

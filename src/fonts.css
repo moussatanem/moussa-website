@@ -1,0 +1,10 @@
+/* Self-hosted, unmodified files from open-foundry.com. Licences: src/assets/fonts/licenses. */
+@font-face { font-family: 'TeX Gyre Heros'; font-weight: 400; font-display: swap; src: url('./assets/fonts/tex-gyre-heros-regular.woff2') format('woff2'); }
+@font-face { font-family: 'TeX Gyre Heros'; font-weight: 400; font-style: italic; font-display: swap; src: url('./assets/fonts/tex-gyre-heros-italic.woff2') format('woff2'); }
+@font-face { font-family: 'TeX Gyre Heros'; font-weight: 700; font-display: swap; src: url('./assets/fonts/tex-gyre-heros-bold.woff2') format('woff2'); }
+@font-face { font-family: 'Young Serif'; font-weight: 400; font-display: swap; src: url('./assets/fonts/young-serif-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Office Code Pro'; font-weight: 400; font-display: swap; src: url('./assets/fonts/office-code-pro-regular.woff2') format('woff2'); }
+
+/* Arial shares Helvetica's widths, so with matching vertical metrics the swap doesn't move anything. */
+@font-face { font-family: 'Heros Fallback'; font-weight: 400; src: local('Arial'), local('Liberation Sans'); ascent-override: 114.8%; descent-override: 28.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Heros Fallback'; font-weight: 700; src: local('Arial Bold'), local('Liberation Sans Bold'); ascent-override: 112.5%; descent-override: 30.7%; line-gap-override: 0%; }

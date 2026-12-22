@@ -28,6 +28,19 @@ blocs de code avec nom de fichier (` ```bash title="script.sh" `), commandes une
 Profil, liens, thèmes, projets, notes, /uses, CV : `src/data/site.ts`.
 Couleurs : variables en haut de `src/styles.css`.
 
+## Typographie
+
+Polices auto-hébergées dans `src/assets/fonts` (fichiers non modifiés d'open-foundry.com, licences à côté) :
+
+- **TeX Gyre Heros** (GUST Font License) : tout le site, en 400 et 700.
+- **Young Serif** (SIL OFL 1.1) : uniquement les titres d'articles, pour distinguer ce qui est écrit de ce qui est construit.
+- **Office Code Pro** (SIL OFL 1.1) : dates, métadonnées, code.
+
+Le mot « décalé » (`src/components/Drift.tsx`) est la signature du site : une tranche qui a dérivé, remise en place au survol.
+
+Les projets s'affichent dans l'ordre de `site.ts`. Un nouveau projet peut avoir une capture (`image`, fichiers dans `public/images/projects`) ;
+sa mise en page sur l'accueil se choisit dans `LOOKS` (`src/pages/Home.tsx`).
+
 ## SEO
 
 - `public/robots.txt` et `public/llms.txt` sont servis à la racine.

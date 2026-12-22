@@ -6,11 +6,12 @@ import { Search } from './components/Search'
 import { findTopic, projects, site } from './data/site'
 import { App as AppContext, readPref, writePref, type Theme } from './lib/app'
 import { T, type Lang } from './lib/i18n'
-import { getPost } from './lib/posts'
+import { getPost, getTranslation } from './lib/posts'
 import { Article } from './pages/Article'
-import { Home, TopicHub, Topics, Writing } from './pages/lists'
+import { Home } from './pages/Home'
+import { TopicHub, Topics, Writing } from './pages/lists'
 import { About, Log, NotFound, Notes, Project, Projects, Uses } from './pages/other'
-import { useLocation } from './router'
+import { navigate, useLocation } from './router'
 
 function route(path: string): ReactNode {
   const seg = path.split('/').filter(Boolean)
@@ -43,7 +44,7 @@ const systemTheme = (): Theme => (window.matchMedia?.('(prefers-color-scheme: da
 
 export default function App() {
   const { path } = useLocation()
-  const [lang, setLang] = useState<Lang>(() => readPref('lang', ['en', 'fr'] as const, navigator.language.startsWith('fr') ? 'fr' : 'en'))
+  const [lang, setLangState] = useState<Lang>(() => readPref('lang', ['en', 'fr'] as const, navigator.language.startsWith('fr') ? 'fr' : 'en'))
   const [theme, setTheme] = useState<Theme>(() => readPref('theme', ['light', 'dark'] as const, systemTheme()))
   const [search, setSearch] = useState(false)
   const [agent, setAgent] = useState(false)
@@ -68,19 +69,29 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const toggleLang = useCallback(() => setLang((l) => { const n = l === 'en' ? 'fr' : 'en'; writePref('lang', n); return n }), [])
+  const setLang = useCallback((n: Lang) => { writePref('lang', n); setLangState(n) }, [])
+  const toggleLang = useCallback(() => {
+    const n = lang === 'en' ? 'fr' : 'en'
+    setLang(n)
+    // On an article, follow it to its translation.
+    const slug = /^\/writing\/([^/]+?)(?:\.md)?\/?$/.exec(path)?.[1]
+    const post = slug ? getPost(slug) : undefined
+    const other = post && post.lang !== n ? getTranslation(post, n) : undefined
+    if (other) navigate(`/writing/${other.slug}`)
+  }, [lang, path, setLang])
   const toggleTheme = useCallback(() => setTheme((th) => { const n = th === 'dark' ? 'light' : 'dark'; writePref('theme', n); return n }), [])
 
   const ctx = useMemo(
-    () => ({ lang, t: T[lang], theme, toggleLang, toggleTheme, openSearch: () => setSearch(true), openAgent: () => { setSearch(false); setAgent(true) } }),
-    [lang, theme, toggleLang, toggleTheme],
+    () => ({ lang, t: T[lang], theme, setLang, toggleLang, toggleTheme, openSearch: () => setSearch(true), openAgent: () => { setSearch(false); setAgent(true) } }),
+    [lang, theme, setLang, toggleLang, toggleTheme],
   )
 
   return (
     <AppContext.Provider value={ctx}>
       <div className="shell" data-theme={theme}>
+        <a className="skip" href="#content">{T[lang].skipToContent}</a>
         <Header path={path} brand={site.short} />
-        {route(path)}
+        <div id="content" tabIndex={-1}>{route(path)}</div>
         <Footer />
         {agent && <AgentView path={path} onClose={() => setAgent(false)} />}
         {search && <Search onClose={() => setSearch(false)} />}
